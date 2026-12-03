@@ -99,7 +99,7 @@ python3 apps/MiniSport/make.py    # pictures, zips, XML of MINI Sport + apps/Min
 python3 apps/AppUsb/make.py       # XML, zips of App da USB
 python3 apps/LetturaDati/make.py  # XML, zips of Lettura dati
 python3 apps/SportTest/make.py    # XML, pictures of SportTest
-sh build/build.sh                 # lib<Name>.so of every app (clang + ld.lld, no QNX SDK)
+sh build/build.sh                 # lib<Name>.so of every app (clang + ld.lld, no QNX SDK); apps/<Name>/cflags adds flags to one app
 python3 tools/importa_idrive_plus.py <iDrive Plus stick folder>     # optional
 python3 tools/pacchetti.py        # package.txt and files.sum of every package
 sh apps/MiniSport/test/host.sh    # MINI Sport on the PC with a fake framework, pages drawn into apps/MiniSport/test/out/
@@ -117,6 +117,10 @@ folder is never committed.
 (`find / -name "lib*Framework.A.so"` on the head unit): they belong to the head unit and are not in this repository.
 The framework declarations are in [framework/bmw_plugin.h](framework/bmw_plugin.h).
 
+Another repository can use this one as a git submodule and build its own apps with the same framework, build and
+packages: `sh <submodule>/build/build.sh $PWD` and `python3 <submodule>/tools/pacchetti.py $PWD` from its root (same
+layout: `apps/<Name>/`, `usb/nbt-evo-apps/pacchetti/<Name>/`).
+
 ## A new app
 
 1. `apps/<Name>/<name>.cpp` (start from an existing app), `apps/<Name>/make.py` writing its XML, manifest and zips
@@ -131,7 +135,8 @@ The framework declarations are in [framework/bmw_plugin.h](framework/bmw_plugin.
    reset=<Name>.avvii
    disable_file=/opt/aa/<name>.disable
    ```
-2. A new focus id, connector id and image ids (used: focus 32748-32750, 32754-32767, connector 212-227; images SportTest
+2. A new focus id, connector id and image ids (used: focus 32744-32745 (reserved), 32748-32750, 32754-32767, connector
+   212-227, 234 (reserved); images 70000-70199 (reserved), SportTest
    64001-64110, AppUsb 64150, LetturaDati 64160, MiniSport 64200-65000, ProvaZip 65100-65649 and 66000-66399, iDrive Plus
    57001-63001; NBT-AAD uses
    focus 32752-32753, connector 210, images 55001-55002). Image ids are shared by all the plugins: never give the

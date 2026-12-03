@@ -3,14 +3,16 @@
 Finishes the packages of the USB stick (usb/nbt-evo-apps/pacchetti/<NAME>/): copies apps/<NAME>/package.txt into
 the package of every app and writes files.sum, the POSIX cksum (CRC, size, path) of every file of every package,
 which pkg.sh checks before installing. Run it after the generators and build/build.sh.
-Usage: python3 tools/pacchetti.py
+Usage: python3 tools/pacchetti.py [ROOT]
+  ROOT (optional): another repository with the same layout (ROOT/apps/, ROOT/usb/nbt-evo-apps/pacchetti/) that has
+  this one as a submodule.
 """
 import os
 import shutil
 import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-RADICE = os.path.join(QUI, "..")
+RADICE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(QUI, "..")
 PACCHETTI = os.path.join(RADICE, "usb", "nbt-evo-apps", "pacchetti")
 
 _TAB = []
