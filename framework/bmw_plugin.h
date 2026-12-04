@@ -89,6 +89,62 @@ private:
     unsigned char m_storage[64];
 };
 
+// Table for the raListModel of a home tile (pad). ABI as in Plus Tile (idrive-plus-tile), which runs in the car:
+//   Variant = a pointer to a holder with vtable { ~D1, ~D0, type(), clone() }; ~Map deletes what is left in it;
+//   text = type 0x22 with a BasicString<char> at +4; picture of the package = type 0x2b with { id, 0x2b } at +4;
+//   DataTableBase(maps, columns): ONE Map<unsigned, Variant> PER COLUMN (array), key = row.
+class Variant {
+public:
+    class Contenitore {
+    public:
+        // new/delete of the class itself (not global: no symbols exported towards the HMI)
+        static void* operator new(__SIZE_TYPE__ n) { return malloc((u32)n); }
+        static void operator delete(void* p) { if (p) free(p); }
+        virtual ~Contenitore() {}
+        virtual int type() const { return 0; }
+        virtual Contenitore* clone() const { return 0; }
+    };
+    Contenitore* m_obj;
+};
+class TestoVariant : public Variant::Contenitore {
+public:
+    explicit TestoVariant(const char* s) : m_valore(s) {}
+    TestoVariant(const BasicString<char>& s) : m_valore(s) {}      // _ZN3bmw11BasicStringIcEC1ERKS1_
+    virtual ~TestoVariant() {}
+    virtual int type() const { return 0x22; }
+    virtual Variant::Contenitore* clone() const { return new TestoVariant(m_valore); }
+private:
+    BasicString<char> m_valore;
+};
+class ImmagineVariant : public Variant::Contenitore {
+public:
+    explicit ImmagineVariant(unsigned id) : m_id(id), m_tipo(0x2b) {}
+    virtual ~ImmagineVariant() {}
+    virtual int type() const { return 0x2b; }
+    virtual Variant::Contenitore* clone() const { return new ImmagineVariant(m_id); }
+private:
+    unsigned m_id;
+    unsigned m_tipo;
+};
+template <typename K, typename V> class Map {
+public:
+    Map() : m_table(0), m_hashSize(17), m_count(0), m_free(0), m_blocks(0), m_blockSize(10) {}
+    ~Map();                                        // _ZN3bmw3MapIjNS_7VariantEED1Ev
+    V& operator[](const K& key);                   // _ZN3bmw3MapIjNS_7VariantEEixERKj
+private:
+    void* m_table;
+    unsigned m_hashSize, m_count;
+    void* m_free;
+    void* m_blocks;
+    unsigned m_blockSize;
+};
+class DataTableBase {
+public:
+    DataTableBase(Map<unsigned, Variant>* colonne, unsigned quante); // _ZN3bmw13DataTableBaseC1EPNS_3MapIjNS_7VariantEEEj
+private:
+    unsigned char m_storage[16];
+};
+
 // Delegate<bool, const Parcel&>: object + function (as NBT-AAD for the raAction)
 struct DelegatoAzione { void* oggetto; bool (*funzione)(void* oggetto, const Parcel& argomenti); };
 // Delegate<bool, const BasicString<unsigned short>&>: a CDS value as UTF-16 JSON text
@@ -105,6 +161,7 @@ public:
     void updateModel(u32 modelId, bool value);                   // _ZN3bmw9PluginApp11updateModelEjb (raBoolModel: a checkbox)
     void updateModel(u32 modelId, const Image& image);           // _ZN3bmw9PluginApp11updateModelEjRKNS_5ImageE
     void updateModel(u32 modelId, const ImageID& image);         // _ZN3bmw9PluginApp11updateModelEjRKNS_7ImageIDE
+    void updateModel(u32 modelId, const DataTableBase& table);   // _ZN3bmw9PluginApp11updateModelEjRKNS_13DataTableBaseE
     void setProperty(u32 componentId, u32 propertyId, const Parcel& value);   // _ZN3bmw9PluginApp11setPropertyEjjRKNS_6ParcelE
     // fires an <events> entry of the plugin XML (a popupEvent opens its popupHmiState); with Parcel(false) a popupEvent
     // closes it (nbt-evo-toolkit: HmiMain3D CPopupEvent::perform reads the key-0 bool)

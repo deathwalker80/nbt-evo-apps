@@ -1,0 +1,10 @@
+name=MiniSportPlus
+title=MINI Sport Plus
+version=0.9.9
+group=nbt-evo-apps
+brands=mini
+dest=plugin
+replaces=MiniSport
+reset=MiniSportPlus.avvii
+reset_file=/var/opt/minisportplus.starts
+disable_file=/opt/aa/minisportplus.disable

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin>
+	<name>MiniSportPlus</name>
+	<type>App</type>
+	<file>{pluginDir}/MiniSportPlus</file>
+	<config>
+		<autoStart>yes</autoStart>
+		<dependencies>
+			<pluginAppConnector>
+				<type>Etch</type>
+				<id>218</id>
+				<asyncCallbacks>yes</asyncCallbacks>
+			</pluginAppConnector>
+		</dependencies>
+		<parameters>
+			<DescFile>{pluginDir}/MiniSportPlus.xml</DescFile>
+			<TextDBFile>{pluginDir}/MiniSportPlus_ALL_Texts.zip</TextDBFile>
+			<ImageDBFile>{pluginDir}/MiniSportPlus_ALL_Images.zip</ImageDBFile>
+			<WidgetDBFile>{pluginDir}/MiniSportPlus_ALL_Widgets.zip</WidgetDBFile>
+		</parameters>
+	</config>
+</plugin>

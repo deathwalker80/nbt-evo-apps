@@ -27,3 +27,9 @@ usb/nbt-evo-apps/pacchetti/*/files.sum
 usb/nbt-evo-apps/pacchetti/*/package.txt
 # log of pkg.sh
 usb/nbt-evo-apps/pkg.log
+# widget files of the head unit (BMW material): kits only, never in the repository
+*_ALL_Widgets.zip
+usb/nbt-evo-apps/pacchetti/MiniSportPlus/bg_*.png
+usb/nbt-evo-apps/pacchetti/MiniSportPlus/MiniSportPlus_ALL_Images.zip
+# stock MINI / BMW artwork used as a base by the generators: private
+apps/*/privato/

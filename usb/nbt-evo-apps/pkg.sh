@@ -77,7 +77,14 @@ controlla_hmi() {
   if [ ! -d "$AA/installed" ]; then echo "ERROR: cannot write in $AA - did you run the mount -o remount rw line?"; exit 1; fi
 }
 
-# checks the files of a package with files.sum (cksum); without the cksum command it only checks they exist
+# size of a file in bytes from ls -l (5th field), empty if ls does not give a number
+dimensione() {
+  set -- $(ls -l "$1" 2>/dev/null)
+  case "$5" in ''|*[!0-9]*) echo "" ;; *) echo "$5" ;; esac
+}
+
+# checks the files of a package with files.sum (cksum); without the cksum command (the car has none) it checks that
+# every file exists and has the size written in files.sum, so a file copied only in part is not installed
 verifica() {
   d=$K/$1
   if [ ! -f "$d/files.sum" ]; then log "ERROR: $1: files.sum missing"; return 1; fi
@@ -91,9 +98,13 @@ verifica() {
     if [ "$CKSUM" = 1 ]; then
       set -- $(cksum "$d/$f")
       if [ "$1" != "$crc" ] || [ "$2" != "$dim" ]; then log "ERROR: $d/$f is damaged (cksum $1 $2, expected $crc $dim)"; ok=1; fi
+    else
+      s=$(dimensione "$d/$f")
+      if [ -z "$s" ]; then log "ERROR: $d/$f: size not readable with ls -l"; ok=1
+      elif [ "$s" != "$dim" ]; then log "ERROR: $d/$f is damaged ($s bytes, expected $dim) - copy the nbt-evo-apps folder again"; ok=1; fi
     fi
   done < "$d/files.sum"
-  if [ "$CKSUM" != 1 ]; then log "NOTE: no cksum command here: only checked that the $conta files exist"; fi
+  if [ "$CKSUM" != 1 ]; then log "NOTE: no cksum command here: checked that the $conta files exist and have the right size"; fi
   return $ok
 }
 
@@ -142,6 +153,9 @@ installa_uno() {
     rm -f "$AA/installed/$x.txt"
   done
   for x in $(campo "$pt" reset); do rm -f "$SHM/$x" "$S/$x"; done   # in RAM and on the stick (MINI Sport keeps both)
+  for x in $(campo "$pt" reset_file); do                            # start counter kept in flash (MINI Sport Plus): only under /var/opt
+    case "$x" in /var/opt/*) rm -f "${NEA_ROOT:-}$x" ;; *) log "WARNING: reset_file $x not under /var/opt, left alone" ;; esac
+  done
   { cat "$pt"; echo "variant=$var"; echo "installed=$(date '+%Y-%m-%d %H:%M:%S')"; } > "$AA/installed/$n.txt"
   log "OK: $n $(campo "$pt" version) installed${var:+ ($var)}"
   for x in $(campo "$pt" disable_file); do
@@ -156,6 +170,13 @@ togli_uno() {
     dx=$OFF/$n; if [ -e "$dx" ]; then dx=${dx}_$$; fi
     if mv "$P/$n" "$dx"; then
       log "OK: $n removed (moved to $dx)"
+      # its files in flash (reset_file, only under /var/opt) go with it: from what was installed, else from the stick
+      pt=$AA/installed/$n.txt; if [ ! -f "$pt" ]; then pt=$K/$n/package.txt; fi
+      if [ -f "$pt" ]; then
+        for x in $(campo "$pt" reset_file); do
+          case "$x" in /var/opt/*) if [ -e "${NEA_ROOT:-}$x" ]; then rm -f "${NEA_ROOT:-}$x" && log "OK: $x deleted"; fi ;; esac
+        done
+      fi
       rm -f "$AA/installed/$n.txt"
     else
       log "ERROR: cannot move $n - did you run the mount -o remount rw line?"; return 1
