@@ -390,8 +390,16 @@ def sfondo_motore(tema):
 POS_BATT, POS_STERZO = 160, 480
 
 
-# icons: apps/MiniSportPlus/icone_mie/ if present (your own, never in the repository), else apps/MiniSportPlus/icone/
-ICONE = os.path.join(QUI, "icone_mie") if os.path.isdir(os.path.join(QUI, "icone_mie")) else os.path.join(QUI, "icone")
+# icons: apps/MiniSportPlus/icone_mie/ (the owner's own icons with the MINI badge, never in the repository).
+# 0.9.10: no silent fallback any more (0.9.9 went to the car with the free icons because icone_mie was missing):
+# without icone_mie the build stops; the free icons of apps/MiniSportPlus/icone/ only with MSP_ICONE_LIBERE=1.
+if os.path.isdir(os.path.join(QUI, "icone_mie")):
+    ICONE = os.path.join(QUI, "icone_mie")
+elif os.environ.get("MSP_ICONE_LIBERE") == "1":
+    ICONE = os.path.join(QUI, "icone")
+else:
+    sys.exit("ERROR: apps/MiniSportPlus/icone_mie/ is missing (the owner's icons). Put them there, or set "
+             "MSP_ICONE_LIBERE=1 to build with the free icons of the repository on purpose.")
 ICONE_MENU = {"giri": "giri", "g": "gmeter", "crono": "crono", "motore": "motore"}   # <icons folder>/<name>.png
 LATO_ICONA_MENU = 160
 VOCI_MENU = [("giri", "Giri e cambiata", "shift light"), ("g", "G-meter", "accelerazioni"),

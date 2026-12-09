@@ -1,0 +1,2 @@
+# minisportplus-dme hook - removed by dme-most/remove-boot.sh
+[ -f /opt/aa/dme-most/launcher.sh ] && /bin/sh /opt/aa/dme-most/launcher.sh </dev/null >/dev/null 2>&1 &

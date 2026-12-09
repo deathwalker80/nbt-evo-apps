@@ -512,6 +512,94 @@ int main() {
         printf("== tile: %s (after the rate test: rate %d, frame %u; model %u, %u text cells, %u cells freed)\n", ok ? "OK" : "WRONG", g_ritmo, g_casellaId,
                bmw::g_tabModello, bmw::g_tabTesti, bmw::g_celleLibere);
     }
+    // 0.9.10: the boost of the reader glides; the engine file for the launcher of the reader
+    {
+        bool ok = true;
+        { void* f = fopen(kFileScalaProva, "w"); if (f) { fprintf(f, "150\n"); fclose(f); } }
+        avanti(6000);
+        cds(C_GIRI, "{\"RPMSpeed\":2000}");
+        unlink(kFileProvaGiri); unlink(kFileProvaTurbo);
+        int conta = 100;
+        // steady at 0.00 bar, then ONE reading at 1.20 bar: the dial goes there in steps, not in one jump
+        { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d 100 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, conta); fclose(f); } ++conta; }
+        avanti(1500);
+        const u32 base = g_casellaId;
+        { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d 220 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, conta); fclose(f); } ++conta; }
+        u32 passi[12], np = 0, distinti = 0, ultimo = base;
+        for (int t = 0; t < 12; ++t) { avanti(100); passi[np++] = g_casellaId; if (g_casellaId != ultimo) { ++distinti; ultimo = g_casellaId; } }
+        const u32 fine = kIdCasella + 7 * kCasellaPerStato * 0 + 1 + 34;     // 1.20 bar on the 1.5 scale = level 34 (rev row: 2000 rpm, state 0)
+        bool scorre = distinti >= 3 && passi[np - 1] == fine && passi[0] != fine;
+        if (!scorre) ok = false;
+        printf("   glide: 0.00 -> 1.20 bar in one reading: frames every 100 ms");
+        for (u32 i = 0; i < np; ++i) printf(" %u", passi[i] - kIdCasella - 1);
+        printf(" (levels; %u different, last %u wanted %u) %s\n", distinti, passi[np - 1] - kIdCasella - 1, fine - kIdCasella - 1, scorre ? "ok" : "WRONG");
+        // a ramp of the reader at 5 readings a second, 0.00 -> 1.40 bar in 1.4 s: the level changes at (almost) every turn
+        u32 cambi = 0, salti = 0; ultimo = g_casellaId;
+        { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d 100 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, conta); fclose(f); } ++conta; }
+        avanti(2000); ultimo = g_casellaId;
+        for (int r = 1; r <= 7; ++r) {
+            { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d %d 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, 100 + r * 20, conta); fclose(f); } ++conta; }
+            for (int t = 0; t < 2; ++t) {
+                avanti(100);
+                if (g_casellaId != ultimo) { ++cambi; if (g_casellaId > ultimo + 3) ++salti; ultimo = g_casellaId; }
+            }
+        }
+        bool rampa = cambi >= 12 && salti == 0;
+        if (!rampa) ok = false;
+        printf("   glide: ramp 0.00 -> 1.40 bar, 5 readings a second: %u changes of the dial in 14 turns, %u jumps over 3 levels %s\n", cambi, salti, rampa ? "ok" : "WRONG");
+        // 0.9.11: dme-most 2.0.1, a reading every 100 ms, 0.00 -> 1.40 bar in 1.4 s: the dial changes at every turn and
+        // is at most 1 level behind the reading of that turn
+        {
+            u32 cambi10 = 0, dietro = 0, ult = 0;
+            { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d 100 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, conta); fclose(f); } ++conta; }
+            avanti(2000); ult = g_casellaId;
+            for (int r = 1; r <= 14; ++r) {
+                { void* f = fopen(kFileDme, "w"); if (f) { fprintf(f, "%d %d 0 0 0 0 0 0 -9999 -9999 100 0 %d\n", conta, 100 + r * 10, conta); fclose(f); } ++conta; }
+                avanti(100);
+                if (g_casellaId != ult) { ++cambi10; ult = g_casellaId; }
+                const int voluto = (int)kIdCasella + 1 + (r * 10 * 100 / 150 + 0);   // not used for the check, only printed
+                (void)voluto;
+            }
+            avanti(100);
+            const u32 fine = g_casellaId;
+            avanti(300);
+            dietro = g_casellaId > fine ? g_casellaId - fine : fine - g_casellaId;
+            bool ok10 = cambi10 >= 12 && dietro <= 1;
+            if (!ok10) ok = false;
+            printf("   glide 0.9.11: ramp at 10 readings a second: %u changes of the dial in 14 turns, %u level(s) behind one turn after the last reading %s\n", cambi10, dietro, ok10 ? "ok" : "WRONG");
+        }
+        // reader gone: no data at once (no glide down to nothing)
+        unlink(kFileDme);
+        avanti(7000);
+        bool spento = g_casellaId == kIdCasella;
+        if (!spento) ok = false;
+        printf("   glide: reader gone -> frame %u (wanted %u) %s\n", g_casellaId, kIdCasella, spento ? "ok" : "WRONG");
+        // engine file: "<count> <rpm> <test>" once a second
+        int e1[3] = {0, 0, 0}, e2[3] = {0, 0, 0};
+        cds(C_GIRI, "{\"RPMSpeed\":1850}");
+        avanti(1000);
+        int n1 = leggiNumeri(kFileMotoreVivo, e1, 3);
+        avanti(3000);
+        int n2 = leggiNumeri(kFileMotoreVivo, e2, 3);
+        bool vivo = n1 == 3 && n2 == 3 && e2[0] - e1[0] == 3 && e2[1] == 1850 && e2[2] == 0;
+        if (!vivo) ok = false;
+        printf("   engine file: \"%d %d %d\" then after 3 s \"%d %d %d\" (count +3, 1850 rpm, test 0) %s\n", e1[0], e1[1], e1[2], e2[0], e2[1], e2[2], vivo ? "ok" : "WRONG");
+        { void* f = fopen(kFileProvaGiri, "w"); if (f) { fprintf(f, "3200\n"); fclose(f); } }
+        avanti(6000);
+        n2 = leggiNumeri(kFileMotoreVivo, e2, 3);
+        bool prova = n2 == 3 && e2[1] == 3200 && e2[2] == 1;
+        if (!prova) ok = false;
+        printf("   engine file with the TEST revs file: \"%d %d %d\" (test 1) %s\n", e2[0], e2[1], e2[2], prova ? "ok" : "WRONG");
+        unlink(kFileProvaGiri);
+        cds(C_GIRI, "{\"RPMSpeed\":0}");
+        avanti(6000);
+        n2 = leggiNumeri(kFileMotoreVivo, e2, 3);
+        bool zero = n2 == 3 && e2[1] == 0 && e2[2] == 0;
+        if (!zero) ok = false;
+        printf("   engine file, engine off: \"%d %d %d\" %s\n", e2[0], e2[1], e2[2], zero ? "ok" : "WRONG");
+        unlink(kFileScalaProva); unlink(kFileScala);
+        printf("== 0.9.10/0.9.11 glide and engine file: %s\n", ok ? "OK" : "WRONG");
+    }
     printf("== totals: pictures %u ids %u moves %u texts %u\n", bmw::g_nImg, bmw::g_nId, bmw::g_nProp, bmw::g_nTesti);
     return 0;
 }

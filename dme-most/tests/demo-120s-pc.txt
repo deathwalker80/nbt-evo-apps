@@ -1,0 +1,133 @@
+dme-most 2 (demo, at most 120 s)
+DEMO: fake values, no MOST, nothing sent to the car
+[demo] 00:21:43 UTC: writing /tmp/MiniSport.dme for 120 s, boost 5 times a second, script of 6 phases that repeats
+[demo] 00:21:43 UTC, t 0 s: phase 1/6 idle: boost 1.00-1.05 bar absolute, filter 3-6 hPa, no regeneration
+[t    0] phase 1 boost 100 rail -9999 exhaust -9999 air -9999 filter 3 volts -9999 regeneration 0 ambient 101 state 0 writes 1
+[t    1] phase 1 boost 103 rail 311 exhaust -9999 air -9999 filter 3 volts -9999 regeneration 0 ambient 101 state 0 writes 6
+[t    2] phase 1 boost 103 rail 311 exhaust 126 air -9999 filter 4 volts -9999 regeneration 0 ambient 101 state 0 writes 11
+[t    3] phase 1 boost 100 rail 311 exhaust 126 air 88 filter 5 volts -9999 regeneration 0 ambient 101 state 0 writes 16
+[t    4] phase 1 boost 103 rail 311 exhaust 126 air 88 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 21
+[t    5] phase 1 boost 103 rail 316 exhaust 126 air 88 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 26
+[t    6] phase 1 boost 100 rail 316 exhaust 132 air 88 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 31
+[t    7] phase 1 boost 103 rail 316 exhaust 132 air 88 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 36
+[demo] 00:21:52 UTC, t 8 s: phase 2/6 acceleration: boost 1.0 -> 2.3 bar absolute in 4 s, back down in 2 s; rail and air follow
+[t    8] phase 2 boost 100 rail 316 exhaust 132 air 88 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 41
+[t    9] phase 2 boost 132 rail 380 exhaust 132 air 88 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 46
+[t   10] phase 2 boost 165 rail 380 exhaust 169 air 88 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 51
+[t   11] phase 2 boost 197 rail 380 exhaust 169 air 506 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 56
+[t   12] phase 2 boost 230 rail 380 exhaust 169 air 506 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 61
+[t   13] phase 2 boost 165 rail 1490 exhaust 169 air 506 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 66
+[demo] 00:21:58 UTC, t 14 s: phase 3/6 release: boost 0.90 bar absolute (below ambient: -0.1 relative)
+[t   14] phase 3 boost 90 rail 1490 exhaust 182 air 506 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 71
+[t   15] phase 3 boost 90 rail 1490 exhaust 182 air 60 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 76
+[t   16] phase 3 boost 90 rail 1490 exhaust 182 air 60 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 81
+[t   17] phase 3 boost 90 rail 250 exhaust 182 air 60 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 86
+[demo] 00:22:02 UTC, t 18 s: phase 4/6 regeneration: field 8 = 1 for 60 s, filter up to 30-40 hPa and down again, hotter exhaust
+[t   18] phase 4 boost 100 rail 250 exhaust 129 air 60 filter 5 volts 138 regeneration 1 ambient 101 state 0 writes 91
+[t   19] phase 4 boost 103 rail 250 exhaust 129 air 88 filter 6 volts 138 regeneration 1 ambient 101 state 0 writes 96
+[t   20] phase 4 boost 103 rail 250 exhaust 129 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 0 writes 101
+[t   21] phase 4 boost 100 rail 311 exhaust 129 air 88 filter 9 volts 138 regeneration 1 ambient 101 state 0 writes 106
+[t   22] phase 4 boost 103 rail 311 exhaust 233 air 88 filter 11 volts 138 regeneration 1 ambient 101 state 0 writes 111
+[t   23] phase 4 boost 103 rail 311 exhaust 233 air 88 filter 13 volts 138 regeneration 1 ambient 101 state 0 writes 116
+[t   24] phase 4 boost 100 rail 311 exhaust 233 air 88 filter 14 volts 138 regeneration 1 ambient 101 state 0 writes 121
+[t   25] phase 4 boost 103 rail 316 exhaust 233 air 88 filter 16 volts 138 regeneration 1 ambient 101 state 0 writes 126
+[t   26] phase 4 boost 103 rail 316 exhaust 351 air 88 filter 18 volts 138 regeneration 1 ambient 101 state 0 writes 131
+[t   27] phase 4 boost 100 rail 316 exhaust 351 air 88 filter 19 volts 138 regeneration 1 ambient 101 state 0 writes 136
+[t   28] phase 4 boost 103 rail 316 exhaust 351 air 88 filter 21 volts 138 regeneration 1 ambient 101 state 0 writes 141
+[t   29] phase 4 boost 103 rail 324 exhaust 351 air 88 filter 23 volts 138 regeneration 1 ambient 101 state 0 writes 146
+[t   30] phase 4 boost 100 rail 324 exhaust 468 air 88 filter 24 volts 138 regeneration 1 ambient 101 state 0 writes 151
+[t   31] phase 4 boost 103 rail 324 exhaust 468 air 88 filter 26 volts 138 regeneration 1 ambient 101 state 0 writes 156
+[t   32] phase 4 boost 103 rail 324 exhaust 468 air 88 filter 28 volts 138 regeneration 1 ambient 101 state 0 writes 161
+[t   33] phase 4 boost 100 rail 327 exhaust 468 air 88 filter 29 volts 138 regeneration 1 ambient 101 state 0 writes 166
+[t   34] phase 4 boost 103 rail 327 exhaust 616 air 88 filter 31 volts 138 regeneration 1 ambient 101 state 0 writes 171
+[t   35] phase 4 boost 103 rail 327 exhaust 616 air 88 filter 33 volts 138 regeneration 1 ambient 101 state 0 writes 176
+[t   36] phase 4 boost 100 rail 327 exhaust 616 air 88 filter 34 volts 138 regeneration 1 ambient 101 state 0 writes 181
+[t   37] phase 4 boost 103 rail 319 exhaust 616 air 88 filter 36 volts 138 regeneration 1 ambient 101 state 0 writes 186
+[t   38] phase 4 boost 103 rail 319 exhaust 584 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 191
+[t   39] phase 4 boost 100 rail 319 exhaust 584 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 196
+[t   40] phase 4 boost 103 rail 319 exhaust 584 air 88 filter 40 volts 138 regeneration 1 ambient 101 state 0 writes 201
+[t   41] phase 4 boost 103 rail 311 exhaust 584 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 206
+[t   42] phase 4 boost 100 rail 311 exhaust 576 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 211
+[t   43] phase 4 boost 103 rail 311 exhaust 576 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 216
+[t   44] phase 4 boost 103 rail 311 exhaust 576 air 88 filter 40 volts 138 regeneration 1 ambient 101 state 0 writes 221
+[t   45] phase 4 boost 100 rail 316 exhaust 576 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 226
+[t   46] phase 4 boost 103 rail 316 exhaust 616 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 231
+[t   47] phase 4 boost 103 rail 316 exhaust 616 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 236
+[t   48] phase 4 boost 100 rail 316 exhaust 616 air 88 filter 40 volts 138 regeneration 1 ambient 101 state 0 writes 241
+[t   49] phase 4 boost 103 rail 324 exhaust 616 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 246
+[t   50] phase 4 boost 103 rail 324 exhaust 584 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 251
+[t   51] phase 4 boost 100 rail 324 exhaust 584 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 256
+[t   52] phase 4 boost 103 rail 324 exhaust 584 air 88 filter 40 volts 138 regeneration 1 ambient 101 state 0 writes 261
+[t   53] phase 4 boost 103 rail 327 exhaust 584 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 266
+[t   54] phase 4 boost 100 rail 327 exhaust 576 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 271
+[t   55] phase 4 boost 103 rail 327 exhaust 576 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 276
+[t   56] phase 4 boost 103 rail 327 exhaust 576 air 88 filter 40 volts 138 regeneration 1 ambient 101 state 0 writes 281
+[t   57] phase 4 boost 100 rail 319 exhaust 576 air 88 filter 35 volts 138 regeneration 1 ambient 101 state 0 writes 286
+[t   58] phase 4 boost 103 rail 319 exhaust 616 air 88 filter 34 volts 138 regeneration 1 ambient 101 state 0 writes 291
+[t   59] phase 4 boost 103 rail 319 exhaust 616 air 88 filter 33 volts 138 regeneration 1 ambient 101 state 0 writes 296
+[t   60] phase 4 boost 100 rail 319 exhaust 616 air 88 filter 32 volts 138 regeneration 1 ambient 101 state 0 writes 301
+[t   61] phase 4 boost 103 rail 311 exhaust 616 air 88 filter 30 volts 138 regeneration 1 ambient 101 state 0 writes 306
+[t   62] phase 4 boost 103 rail 311 exhaust 584 air 88 filter 29 volts 138 regeneration 1 ambient 101 state 0 writes 311
+[t   63] phase 4 boost 100 rail 311 exhaust 584 air 88 filter 27 volts 138 regeneration 1 ambient 101 state 0 writes 316
+[t   64] phase 4 boost 103 rail 311 exhaust 584 air 88 filter 26 volts 138 regeneration 1 ambient 101 state 0 writes 321
+[t   65] phase 4 boost 103 rail 316 exhaust 584 air 88 filter 25 volts 138 regeneration 1 ambient 101 state 0 writes 326
+[t   66] phase 4 boost 100 rail 316 exhaust 576 air 88 filter 23 volts 138 regeneration 1 ambient 101 state 0 writes 331
+[t   67] phase 4 boost 103 rail 316 exhaust 576 air 88 filter 22 volts 138 regeneration 1 ambient 101 state 0 writes 336
+[t   68] phase 4 boost 103 rail 316 exhaust 576 air 88 filter 20 volts 138 regeneration 1 ambient 101 state 0 writes 341
+[t   69] phase 4 boost 100 rail 324 exhaust 576 air 88 filter 19 volts 138 regeneration 1 ambient 101 state 0 writes 346
+[t   70] phase 4 boost 103 rail 324 exhaust 564 air 88 filter 18 volts 138 regeneration 1 ambient 101 state 0 writes 351
+[t   71] phase 4 boost 103 rail 324 exhaust 564 air 88 filter 16 volts 138 regeneration 1 ambient 101 state 0 writes 356
+[t   72] phase 4 boost 100 rail 324 exhaust 564 air 88 filter 15 volts 138 regeneration 1 ambient 101 state 0 writes 361
+[t   73] phase 4 boost 103 rail 327 exhaust 564 air 88 filter 13 volts 138 regeneration 1 ambient 101 state 0 writes 366
+[t   74] phase 4 boost 103 rail 327 exhaust 444 air 88 filter 12 volts 138 regeneration 1 ambient 101 state 0 writes 371
+[t   75] phase 4 boost 100 rail 327 exhaust 444 air 88 filter 11 volts 138 regeneration 1 ambient 101 state 0 writes 376
+[t   76] phase 4 boost 103 rail 327 exhaust 444 air 88 filter 9 volts 138 regeneration 1 ambient 101 state 0 writes 381
+[t   77] phase 4 boost 103 rail 319 exhaust 444 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 0 writes 386
+[demo] 00:23:04 UTC, t 78 s: phase 5/6 diagnosis: state 1 (field 12) for 20 s, counters stopped
+[t   78] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   79] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   80] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   81] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   82] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   83] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   84] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   85] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   86] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   87] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   88] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   89] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   90] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   91] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   92] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   93] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   94] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   95] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   96] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[t   97] phase 5 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state 1 writes 391
+[demo] 00:23:24 UTC, t 98 s: phase 6/6 reader stopped: the file is not written for 10 s (values must turn to -- after 6 s)
+[t   98] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t   99] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  100] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  101] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  102] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  103] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  104] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  105] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  106] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[t  107] phase 6 boost 100 rail 319 exhaust 324 air 88 filter 8 volts 138 regeneration 1 ambient 101 state -1 writes 391
+[demo] 00:23:34 UTC, t 108 s: phase 1/6 idle: boost 1.00-1.05 bar absolute, filter 3-6 hPa, no regeneration
+[t  108] phase 1 boost 100 rail 319 exhaust 324 air 88 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 392
+[t  109] phase 1 boost 103 rail 319 exhaust 324 air 72 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 397
+[t  110] phase 1 boost 103 rail 319 exhaust 324 air 72 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 402
+[t  111] phase 1 boost 100 rail 311 exhaust 324 air 72 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 407
+[t  112] phase 1 boost 103 rail 311 exhaust 138 air 72 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 412
+[t  113] phase 1 boost 103 rail 311 exhaust 138 air 72 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 417
+[t  114] phase 1 boost 100 rail 311 exhaust 138 air 72 filter 5 volts 138 regeneration 0 ambient 101 state 0 writes 422
+[t  115] phase 1 boost 103 rail 316 exhaust 138 air 72 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 427
+[demo] 00:23:42 UTC, t 116 s: phase 2/6 acceleration: boost 1.0 -> 2.3 bar absolute in 4 s, back down in 2 s; rail and air follow
+[t  116] phase 2 boost 100 rail 316 exhaust 132 air 72 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 432
+[t  117] phase 2 boost 132 rail 316 exhaust 132 air 116 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 437
+[t  118] phase 2 boost 165 rail 316 exhaust 132 air 116 filter 3 volts 138 regeneration 0 ambient 101 state 0 writes 442
+[t  119] phase 2 boost 197 rail 1030 exhaust 132 air 116 filter 4 volts 138 regeneration 0 ambient 101 state 0 writes 447
+[end] 00:23:47 UTC: time is up
+RESULT: demo=1 writes=452 boosts=450 rename=1 (DEMO: fake values, no MOST, nothing sent to the car)

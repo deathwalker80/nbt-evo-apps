@@ -32,6 +32,10 @@
 //   /dev/shmem/MiniSportPlus.demo        exists: demo values (engine off, to check the pages parked)
 //   /dev/shmem/MiniSportPlus.tema        optional "0" (MID) or "1" (SPORT): forces the theme
 //   /dev/shmem/MiniSport.dme             the line of the reader (dme-most), only read: the boost of the home tile
+//   /dev/shmem/MiniSportPlus.engine      0.9.10: written once a second, "<count> <rpm> <test>": revs of the car (CDS), test 1 =
+//                                    revs from the TEST file .rpm. The reader's launcher (/opt/aa/dme-most/launcher.sh,
+//                                    started at boot) reads it: the reader runs only while this count moves and the
+//                                    revs are over 400 (never with test revs). The plugin never starts anything itself.
 //   /dev/shmem/MiniSportPlus.tilerate    TEST "2", "5" or "10": the tile shows its 220 frames one after the other at this
 //                                    many a second (checked every 5 s, as the demo file). 0.9.3: also "20", "25",
 //                                    "50", "100" to find where the HMI stops following: the loop is asked again after
@@ -59,7 +63,7 @@
 
 #define NOME_PLUGIN "MiniSportPlus"
 #define VERSIONE MS_VERSIONE
-#define BUILD "03/12 0.9.9 (17:00): 0.9.8 with the log line of the tile written as its two pictures (dial + rev row) instead of the pair number"   // the version is decided by the owner: this only tells the builds apart
+#define BUILD "08/12 0.9.11: file of the reader read at every turn (10 a second, was 5), boost of the tile moving 3/4 of the way to each reading every 100 ms (was 1/2); for dme-most 2.0.1 (boost up to 12 a second)"   // the version is decided by the owner: this only tells the builds apart
 
 // 0.9.8: the heavy test modes (.demo, .tilerate, .fast, .random, .scale) exist only in a build made with
 // -DMSP_PROVE=1 (PC test). The car build (and the emulator kit made for the car) reads none of those files: the
@@ -80,6 +84,7 @@ const char* const kFileMarce = "/opt/aa/minisport.marce";    // optional: rpm pe
 const char* const kFileMotore = "/opt/aa/minisport.motore";   // optional: fuel type as engine.info gives it (6 = diesel), used until the car sends its own
 const char* const kAvvii     = "/dev/shmem/" NOME_PLUGIN ".avvii";
 const char* const kFileDme   = "/dev/shmem/MiniSport.dme";            // written by the reader (dme-most), never by this plugin
+const char* const kFileMotoreVivo = "/dev/shmem/" NOME_PLUGIN ".engine";   // 0.9.10: "<count> <rpm> <test>" once a second, for the reader's launcher
 const char* const kFileRitmo = "/dev/shmem/" NOME_PLUGIN ".tilerate";  // TEST: "2", "5" or "10" = tile frames a second, one after the other
 const char* const kFileProvaGiri  = "/dev/shmem/" NOME_PLUGIN ".rpm";    // TEST: "3200" fixed revs, or "2500 4500 1000" = from 2500 to 4500 and back in 1000 ms
 const char* const kFileProvaTurbo = "/dev/shmem/" NOME_PLUGIN ".boost";  // TEST: relative boost bar x100, "120" fixed, or "-50 150 4000" = sweep, there and back in 4000 ms
@@ -99,8 +104,11 @@ const u32 kMaxAggiornamenti = 40;      // pictures + positions sent in one tick 
 const u32 kSecondiSano = 30;
 const u32 kMaxAvvii    = 3;
 const u32 kOgniStatMs  = 30000;
-const u32 kOgniDmeMs   = 200;          // file of the reader read 5 times a second (as MINI Turbo)
+const u32 kOgniDmeMs   = 90;           // 0.9.11: file of the reader read at every turn of 100 ms (90: a turn a few ms early still reads; was 200, 5 a second)
+const u32 kLampoCasellaMs = 200;       // 0.9.10: blink of the rev row of the tile at the shift point, 200 ms on / 200 ms off
 const u32 kDmeVecchioMs = 6000;        // the same count in the file for this long: no data
+const u32 kOgniMotoreVivoMs = 1000;    // 0.9.10: the engine file for the launcher of the reader, once a second
+const u32 kPassoLiscioMs = 100;        // 0.9.10: the boost shown on the tile moves toward the reading every 100 ms (0.9.11: 3/4 of the way)
 const int kDmeManca    = -9999;        // a value the reader did not get
 const int kEsternaStd  = 101;          // ambient pressure used when the reader has none, kPa
 const u32 kRitmoVeloceMaxMs = 400000;  // a fast rate of the tile test (over 10 a second) ends by itself after this long
@@ -1198,6 +1206,31 @@ bool turboRelativo(u32 ora, int* rel) {
     return true;
 }
 
+// 0.9.10: the boost of the reader (0.9.11: up to 12 readings a second) glides on the tile instead of jumping from one reading to the
+// next: every kPassoLiscioMs 3/4 of the way to the last reading (0.9.11; 0.9.10: half; at least 0.01 bar), at the 10 turns a second of the
+// loop. Test and demo values are shown as they are. After 1 s without a turn, or when the reader has no value,
+// the next reading is shown at once.
+int g_turboLiscio = 0;
+bool g_turboLiscioOk = false;
+u32 g_turboLiscioMs = 0;
+
+int turboLiscio(u32 ora, int lettura) {
+    if (!g_turboLiscioOk || ora - g_turboLiscioMs > 1000) {
+        g_turboLiscio = lettura; g_turboLiscioOk = true; g_turboLiscioMs = ora;
+        return lettura;
+    }
+    while (ora - g_turboLiscioMs >= kPassoLiscioMs) {
+        g_turboLiscioMs += kPassoLiscioMs;
+        const int d = lettura - g_turboLiscio;
+        if (d == 0) break;
+        const int m = d > 0 ? d : -d;
+        const int q = m - (m >> 2);                                 // 0.9.11: 3/4 of the gap, at least 1 (shifts: no division)
+        int passo = d > 0 ? q : -q;
+        g_turboLiscio += passo;
+    }
+    return g_turboLiscio;
+}
+
 // full scale of the dial: the smallest that holds the highest boost measured (it never goes down by itself); kept in
 // /var/opt/minisportplus.scale (written only when it grows: at most three times in the life of the car).
 // TEST /dev/shmem/MiniSportPlus.scale = 150, 200, 250 or 300: that scale, no automatic choice
@@ -1220,18 +1253,25 @@ u32 fotogrammaCasella(u32 ora, const Auto& a) {
     // rev row: 8 cells lit one at a time between the first LED of the shift light (sh[0]) and its blink point (sh[2]),
     // the first at sh[0]; from the blink point the state "shift up now". Diesel: a cell every 125 rpm from 3000.
     u32 stato = 0;
-    if (giri >= sh[2]) stato = kCasellaStati - 1;
+    // 0.9.10: from the blink point the rev row BLINKS (shift up now, red with the arrow / empty, 5 changes a second),
+    // as the LEDs of the revs page (owner, 07/12/2026: "lo farei lampeggiare quando deve cambiare")
+    if (giri >= sh[2]) stato = ((ora / kLampoCasellaMs) & 1u) ? 0u : kCasellaStati - 1;
     else if (giri >= sh[0]) stato = 1u + dividi((u32)(giri - sh[0]) * (kCasellaStati - 2), (u32)(sh[2] - sh[0]));
     if (stato > kCasellaStati - 1) stato = kCasellaStati - 1;
     int rel = 0;
     u32 k = 0;
+    const bool daLettore = !g_caso && !g_provaTurbo.n && !g_demo;
     if (turboRelativo(ora, &rel)) {
+        if (daLettore) rel = turboLiscio(ora, rel);
         scegliScala(rel);
         // level = (rel + 0.5 bar) / step, rounded: divisions by constants only (steps of 0.05 or 0.0625 bar)
         const int x = (limita(rel, -50, kScalaFondo[g_scala]) + 50) * 100;
         const int liv = kScalaPasso[g_scala] == 500 ? (x + 250) / 500 : (x + 312) / 625;
         k = kScalaPrimo[g_scala] + 1u + (u32)limita(liv, 0, (int)kScalaLivelli[g_scala] - 1);
-    } else k = kScalaPrimo[g_scala];
+    } else {
+        k = kScalaPrimo[g_scala];
+        g_turboLiscioOk = false;
+    }
     return kIdCasella + stato * kCasellaPerStato + k;
 }
 
@@ -1250,6 +1290,20 @@ void mandaCasella(u32 id) {
     g_casellaId = id;
     ++g_casellaStat;
     if (g_casellaMandata++ < 3) scriviLog("tile: pictures %u (dial, column 0) and %u (rev row, column 1) sent to model %u (send no. %u)", idTurbo, idGiri, kPadModello, g_casellaMandata);
+}
+
+// 0.9.10: once a second "<count> <rpm> <test>" for the launcher of the reader (see kFileMotoreVivo). Only the car's
+// revs say "engine running"; with the TEST file .rpm the revs written are those of the test and <test> is 1.
+u32 g_motoreVivo = 0, g_motoreVivoMs = 0;
+
+void scriviMotoreVivo(u32 ora) {
+    if (g_motoreVivoMs && ora - g_motoreVivoMs < kOgniMotoreVivoMs) return;
+    g_motoreVivoMs = ora;
+    int v[3];
+    v[0] = (int)(++g_motoreVivo & 0x3FFFFFFF);
+    v[1] = g_provaGiri.n ? limita(valoreProva(g_provaGiri, ora), 0, 9999) : (g_auto.haGiri ? limita(g_auto.giri, 0, 9999) : 0);
+    v[2] = g_provaGiri.n ? 1 : 0;
+    scriviNumeri(kFileMotoreVivo, v, 3);
 }
 
 // every tick: the frame of the values, or (TEST) the next frame at the rate of kFileRitmo
@@ -1313,6 +1367,7 @@ void giroRun(void*) {
     if (g_tick == kGiroCds) registraCds();
     leggiValori();
     controllaFile(ora);
+    scriviMotoreVivo(ora);
     if (g_carburante != g_carburanteSfondo) {       // the car said which engine it has: the dial of the revs page follows
         g_carburanteSfondo = g_carburante;
         sfondoPagina(PAG_GIRI);

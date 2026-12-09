@@ -11,5 +11,5 @@ rm -f /dev/shmem/MiniSportPlus.* test/out/*
 clang++ -O1 -DMSP_PROVE=1 -fno-exceptions -fno-rtti -w test/host.cpp -o /tmp/minisportplus_host
 /tmp/minisportplus_host
 echo "== log"; cat /dev/shmem/MiniSportPlus.log
-rm -rf /opt/hmi /dev/shmem/MiniSportPlus.* /var/opt/minisportplus.starts /var/opt/minisportplus.scale /dev/shmem/MiniSport.dme /dev/shmem/MiniSportPlus.rpm /dev/shmem/MiniSportPlus.fast /dev/shmem/MiniSportPlus.random /dev/shmem/MiniSportPlus.boost
+rm -rf /opt/hmi /dev/shmem/MiniSportPlus.* /var/opt/minisportplus.starts /var/opt/minisportplus.scale /dev/shmem/MiniSport.dme /dev/shmem/MiniSportPlus.rpm /dev/shmem/MiniSportPlus.fast /dev/shmem/MiniSportPlus.random /dev/shmem/MiniSportPlus.boost /dev/shmem/MiniSportPlus.engine
 python3 preview.py test/out

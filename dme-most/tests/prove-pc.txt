@@ -1,0 +1,121 @@
+=== ping [up]
+dme-most 2 (ping, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[end] done
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=2 answers=2 boosts=0 boosts_per_10s=0 state=4 stopfile=0 rename=1 callbacks=5 clean=1
+FAKE exit: register_target=1 messages=2 unregister_target=1
+exit 0 | file:  | stop file: 
+=== run 20 [up]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[t   10] boost 128 (5/s) rail 573 exhaust 187 air 226 filter 10 volts 131 regeneration 0 ambient 100 asked 86 answered 86
+[t   19] boost 144 (5/s) rail 573 exhaust 187 air 226 filter 10 volts 131 regeneration 0 ambient 100 asked 164 answered 164
+[end] time is up
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=172 answers=172 boosts=100 boosts_per_10s=50 state=4 stopfile=0 rename=1 callbacks=1721 clean=1
+FAKE exit: register_target=1 messages=172 unregister_target=1
+exit 0 | file: 101 159 573 187 226 10 131 0 -9999 -9999 100 4 100 | stop file: 
+=== run 12 [regen]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[t   10] boost 128 (5/s) rail 573 exhaust 187 air 226 filter 10 volts 131 regeneration 1 ambient 100 asked 86 answered 86
+[end] time is up
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=104 answers=104 boosts=60 boosts_per_10s=50 state=4 stopfile=0 rename=1 callbacks=1032 clean=1
+FAKE exit: register_target=1 messages=104 unregister_target=1
+exit 0 | file: 61 159 573 187 226 10 131 1 -9999 -9999 100 4 60 | stop file: 
+=== run 20 [slow]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[t   10] boost 147 (1/s) rail 573 exhaust -9999 air -9999 filter 10 volts -9999 regeneration 0 ambient -9999 asked 25 answered 25
+[t   19] boost 197 (2/s) rail 573 exhaust 187 air 226 filter 10 volts 131 regeneration 0 ambient -9999 asked 48 answered 48
+[end] time is up
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=50 answers=50 boosts=32 boosts_per_10s=16 state=4 stopfile=0 rename=1 callbacks=52 clean=1
+FAKE exit: register_target=1 messages=50 unregister_target=1
+exit 0 | file: 33 197 -9999 -9999 226 10 131 0 -9999 -9999 -9999 4 32 | stop file: 
+=== run 12 [engine-off]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[end] engine off
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=1 answers=1 boosts=0 boosts_per_10s=0 state=2 stopfile=0 rename=1 callbacks=3 clean=1
+FAKE exit: register_target=1 messages=1 unregister_target=1
+exit 0 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 2 0 | stop file: 
+=== run 20 [engine-off-mid]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[end] engine off
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=53 answers=53 boosts=30 boosts_per_10s=50 state=2 stopfile=0 rename=1 callbacks=518 clean=1
+FAKE exit: register_target=1 messages=53 unregister_target=1
+exit 0 | file: 31 191 573 187 226 10 131 0 -9999 -9999 100 2 30 | stop file: 
+=== run 12 [no-ambient]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[pid 33] not supported by this engine computer (NRC 12): not asked again
+[t   10] boost 128 (5/s) rail 573 exhaust 187 air 226 filter 10 volts 131 regeneration 0 ambient -9999 asked 86 answered 86
+[end] time is up
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=103 answers=103 boosts=60 boosts_per_10s=50 state=4 stopfile=0 rename=1 callbacks=1034 clean=1
+FAKE exit: register_target=1 messages=103 unregister_target=1
+exit 0 | file: 61 159 573 187 226 10 131 0 -9999 -9999 -9999 4 60 | stop file: 
+=== run 12 [no-target]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[end] NO TARGET: the tunnel was not announced in 5 s
+RESULT: attached=1 client=1 tunnel=0 refused=0 asked=0 answers=0 boosts=0 boosts_per_10s=0 state=3 stopfile=0 rename=1 callbacks=413 clean=1
+FAKE exit: register_target=1 messages=0 unregister_target=1
+exit 4 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 3 0 | stop file: 
+=== ping [silent]
+dme-most 2 (ping, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[end] done
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=2 answers=0 boosts=0 boosts_per_10s=0 state=4 stopfile=0 rename=1 callbacks=335 clean=1
+FAKE exit: register_target=1 messages=2 unregister_target=1
+exit 3 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 3 0 | stop file: 
+=== run 20 [tester-mid]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[pid 70] REFUSED with NRC 21
+[end] the engine computer refuses a reading (busy or another session: diagnosis?)
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=41 answers=41 boosts=22 boosts_per_10s=55 state=1 stopfile=1 rename=1 callbacks=383 clean=1
+FAKE exit: register_target=1 messages=41 unregister_target=1
+exit 6 | file: 23 166 573 187 226 10 131 0 -9999 -9999 100 1 22 | stop file: 1 diagnosis suspected: the engine computer refuses a reading (busy or another session: diagnosis?)
+=== run 12 [up]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+NOT STARTED: /tmp/dme-most.stop is there (1 diagnosis suspected: the engine computer refuses a reading (busy or another s). An earlier run stopped on a doubtful sign.
+It starts again after the head unit restarts, or after: rm /tmp/dme-most.stop
+exit 5 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 1 0 | stop file: 1 diagnosis suspected: the engine computer refuses a reading (busy or another session: diagnosis?)
+=== ping [up]
+dme-most 2 (ping, read only: 01 <PID> and 22 F1 50, at most 20 s)
+NOT STARTED: /tmp/dme-most.stop is there (1 diagnosis suspected: the engine computer refuses a reading (busy or another s). An earlier run stopped on a doubtful sign.
+It starts again after the head unit restarts, or after: rm /tmp/dme-most.stop
+exit 5 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 1 0 | stop file: 1 diagnosis suspected: the engine computer refuses a reading (busy or another session: diagnosis?)
+=== run 20 [tester-start]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[pid 0C] REFUSED with NRC 7F
+[end] the engine computer refuses a reading (busy or another session: diagnosis?)
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=1 answers=1 boosts=0 boosts_per_10s=0 state=1 stopfile=1 rename=1 callbacks=3 clean=1
+FAKE exit: register_target=1 messages=1 unregister_target=1
+exit 6 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 1 0 | stop file: 1 diagnosis suspected: the engine computer refuses a reading (busy or another session: diagnosis?)
+=== run 20 [silent-mid]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[end] two requests in a row without an answer
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=42 answers=40 boosts=22 boosts_per_10s=27 state=1 stopfile=1 rename=1 callbacks=717 clean=1
+FAKE exit: register_target=1 messages=42 unregister_target=1
+exit 6 | file: 23 166 573 -9999 -9999 10 131 0 -9999 -9999 100 1 22 | stop file: 1 diagnosis suspected: two requests in a row without an answer
+=== run 12 [silent]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[end] two requests in a row without an answer
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=0 asked=2 answers=0 boosts=0 boosts_per_10s=0 state=1 stopfile=1 rename=1 callbacks=333 clean=1
+FAKE exit: register_target=1 messages=2 unregister_target=1
+exit 6 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 1 0 | stop file: 1 diagnosis suspected: two requests in a row without an answer
+=== run 20 [refused-mid]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 20 s)
+[rx] TUNNEL REFUSED: F0 63 7F 31 22
+[end] tunnel refused
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=1 asked=41 answers=40 boosts=22 boosts_per_10s=55 state=3 stopfile=1 rename=1 callbacks=384 clean=1
+FAKE exit: register_target=1 messages=41 unregister_target=1
+exit 6 | file: 23 166 573 187 226 10 131 0 -9999 -9999 100 3 22 | stop file: 3 tunnel refused: tunnel refused
+=== run 12 [refused]
+dme-most 2 (run, read only: 01 <PID> and 22 F1 50, at most 12 s)
+[rx] TUNNEL REFUSED: F0 63 7F 31 12
+[end] tunnel refused
+[stop] doubtful sign: /tmp/dme-most.stop written, no new start until the head unit restarts
+RESULT: attached=1 client=1 tunnel=1 refused=1 asked=1 answers=0 boosts=0 boosts_per_10s=0 state=3 stopfile=1 rename=1 callbacks=3 clean=1
+FAKE exit: register_target=1 messages=1 unregister_target=1
+exit 6 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 3 0 | stop file: 3 tunnel refused: tunnel refused
+=== demo 9 [up]
+exit 2 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 3 0 | stop file: 
+=== frobnicate [up]
+exit 2 | file: 1 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 -9999 3 0 | stop file: 
