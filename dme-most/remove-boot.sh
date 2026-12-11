@@ -1,12 +1,12 @@
 #!/bin/sh
-# remove-boot.sh (MINI Sport Plus 0.9.10) - takes the start of dme-most out of start_webserver.sh and stops reader and
+# remove-boot.sh (MINI Sport Plus 0.9.12) - takes the start of dme-most out of start_webserver.sh and stops reader and
 # launcher. Run INSIDE the omap shell, after:  mount -o remount rw /net/hu-omap/fs/sda0
 #   on -f /net/hu-omap/ /bin/sh
 #   sh /mnt/umass*/nbt-evo-apps/dme-most/remove-boot.sh
 # Quick stop WITHOUT removing anything: echo 1 > /opt/aa/dme-most.disable (the reader stops within 2 s)
 #
 # The launcher is NOT killed (a killed QNX sh takes its whole process group with it, emulator 07/12 Q8): it gets
-# /dev/shmem/dme-most-launcher.quit and ends by itself at its next look, at most 120 s later; the reader is stopped
+# /dev/shmem/dme-most-launcher.quit and ends by itself at its next look, within 40 s; the reader is stopped
 # at once with SIGTERM (it is a program, not a shell: it closes the tunnel and ends).
 # start_webserver.sh: if it is exactly the file written by install-boot.sh (size = "#! /bin/sh" + hook.txt + the copy
 # kept before the install), the copy kept before the install is put back as it was; otherwise only the 2 lines of
@@ -23,7 +23,7 @@ H=$U/nbt-evo-apps/dme-most/hook.txt
 if [ ! -d /opt/hmi ]; then echo "ERROR: not in the omap shell (on -f /net/hu-omap/ /bin/sh)"; exit 1; fi
 echo 1 > /dev/shmem/dme-most-launcher.quit
 pidin | grep 'aa/dme-most/dme-most' | grep -v grep | while read p r; do kill $p; done
-echo "OK: reader stopped (if it was running); the launcher ends by itself within 120 s"
+echo "OK: reader stopped (if it was running); the launcher ends by itself within 40 s"
 
 if grep 'minisportplus-dme hook' $W >/dev/null 2>&1; then
   USE=""

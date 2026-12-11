@@ -325,8 +325,8 @@ int main() {
             {"1 236 0 0 0 0 0 0 -9999 -9999 100 0 1\n", 2000, kIdCasella + 1 + 37, "2.36 bar absolute, 100 kPa outside = 1.36 -> level 37 (1.35)"},
             {"2 100 0 0 0 0 0 0 -9999 -9999 100 0 2\n", 2000, kIdCasella + 1 + 10, "0.00 -> level 10"},
             {"3 68 0 0 0 0 0 0 -9999 -9999 100 0 3\n", 2000, kIdCasella + 1 + 4, "-0.32 -> level 4 (-0.30)"},
-            {"4 150 0 0 0 0 0 0 -9999 -9999\n", 3600, kIdCasella + 7 * kCasellaPerStato + 1 + 20, "old reader (10 numbers): 101 kPa -> 0.49 -> level 20 (0.50), rev row at step 7"},
-            {"5 300 0 0 0 0 0 0 -9999 -9999 100 0 5\n", 4600, kIdCasella + 33 * kCasellaPerStato + 1 + 40, "2.00 -> top level 40, shift now"},
+            {"4 150 0 0 0 0 0 0 -9999 -9999\n", 3600, kIdCasella + 4 * kCasellaPerStato + 1 + 20, "old reader (10 numbers): 101 kPa -> 0.49 -> level 20 (0.50), rev dots at step 4 of 16"},
+            {"5 300 0 0 0 0 0 0 -9999 -9999 100 0 5\n", 4600, kIdCasella + (kCasellaStati - 1) * kCasellaPerStato + 1 + 40, "2.00 -> top level 40, shift now"},
             {"6 300 0 0 0 0 0 0 -9999 -9999 100 2 6\n", 900, kIdCasella, "reader stopped (engine off): no data"},
             {"7 120 0 0 0 0 0 0 -9999 -9999 100 0 7", 900, kIdCasella, "line without its end: skipped"},
         };
@@ -393,7 +393,7 @@ int main() {
                 { void* f = fopen(kFileProvaGiri, "w"); if (f) { fprintf(f, "%d\n", giri[g]); fclose(f); } }
                 { void* f = fopen(kFileProvaTurbo, "w"); if (f) { fprintf(f, "%d\n", turbi[t]); fclose(f); } }
                 avanti(6000);
-                static const u32 statoAtteso[3] = {0, 7, 33};      // 900: empty; 3200: step 7 of 32; 4100: shift
+                static const u32 statoAtteso[3] = {0, 4, kCasellaStati - 1};      // 900: off; 3600: step 4 of 16; 4600: shift
                 u32 atteso = kIdCasella + statoAtteso[g] * kCasellaPerStato + 1 + (u32)((turbi[t] + 52) / 5);
                 bool giusto = g_casellaId == atteso && dueGiuste(atteso);
                 if (!giusto) ok = false;
@@ -403,7 +403,7 @@ int main() {
         // 0.9.6: the rev row moves one cell at a time (diesel: 3000 + 125 a cell, shift at 4000)
         {
             static const int g[] = {3374, 3375, 3500, 3516, 3657, 3797, 3938, 4079, 4219, 4360, 4499, 4500, 5000};
-            static const u32 st[] = {0, 1, 4, 5, 9, 13, 17, 21, 25, 29, 32, 33, 33};
+            static const u32 st[] = {0, 1, 2, 3, 5, 7, 9, 11, 13, 15, 16, kCasellaStati - 1, kCasellaStati - 1};
             unlink(kFileProvaTurbo);
             for (u32 i = 0; i < sizeof(g) / sizeof(g[0]); ++i) {
                 { void* f = fopen(kFileProvaGiri, "w"); if (f) { fprintf(f, "%d\n", g[i]); fclose(f); } }

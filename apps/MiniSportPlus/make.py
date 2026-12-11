@@ -46,6 +46,7 @@ ZIP_MAX_IMMAGINI = 400
 ZIP_MAX_BYTE = 950000                          # the HMI drops the WHOLE file over about 1 MB (emulator 1 Dec, S17: 999303 loaded, 1043045 not; seen in the car too). Rule of the owner: under 950000
 IMMAGINE_MAX_BYTE = 6596
 CASELLA_MAX_BYTE = 20000                      # palette frames of a tile: Plus Tile shows frames up to about 20 KB in the car
+CASELLA_COLORI, CASELLA_ALFA = 64, 17         # 0.9.12 (owner, 10/12): the tile at 64 colours
 FOCUS = 32760
 # home tile "Sport Tile" (declared as the Plus Tile plugin does: <hmiViews><pad>, list model with the columns of the
 # stock weather pad). The pad id is 400: 300-304 are the background pictures of the pages.
@@ -61,7 +62,8 @@ ID_CASELLA = 0                                 # set in main(): the id after the
 ANTEPRIME_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "privato", "anteprime")
 ANTEPRIME = [   # (file as delivered, tile, sha256); the ids are given in main(): the first free ones after the frames
     ("64431.png", "Sport Tile", "a67211c0932c26839fd807c107736a02721f680205b9ee59ef56a0a3797bd68a"),
-    ("64432.png", "Tile Engine (pad not declared yet)", "8753fc8571531e48c18dc1eec1d22d87e8b4d1dca6093d388a30b3cf16a19de2"),
+    # 0.9.12: the preview of Tile Engine (64432.png, sha256 8753fc85...) is out: no pad uses it and with the tile at 64
+    # colours the zip would be 1025667 bytes (limit 950000). It goes back when the Tile Engine pad exists.
 ]
 ID_ANTEPRIMA_SPORT = 0                         # set in main(): iconModel of the pad of Sport Tile (the first preview)
 CONNETTORE = 218
@@ -1009,6 +1011,48 @@ def header(comp):
     return "\n".join(h) + "\n"
 
 
+def fotogramma_casella(args):
+    """one frame of the tile (0.9.12): drawn by casella.py at 320x222, 64 colours, lossless oxipng"""
+    import oxipng
+    im = casella.fotogramma(*args)
+    png = png_casella(alfa_a_livelli(im, CASELLA_ALFA) if args[4] == "turbo" else im, CASELLA_COLORI)
+    out = oxipng.optimize_from_memory(png, level=6, deflate=oxipng.Deflaters.libdeflater(12), strip=oxipng.StripChunks.safe(),
+                                      color_type_reduction=False, bit_depth_reduction=False)
+    return out if len(out) < len(png) else png
+
+
+WIDGET_ZIP = os.path.join(OUT, f"{NOME}_ALL_Widgets.zip")     # private (from the Plus tile chat, kits only)
+
+
+def widget_casella():
+    """0.9.12: the focused picture of the widget at casella.WIDGET_POS (it was x -9, y 63): its top left corner on the
+    whole pixel casella.ORIGINE, so the 320x222 frames are drawn 1:1 and the dial centred on the ring of the home.
+    Only those 4 numbers change; the widget is rewritten only when it still has the old ones."""
+    z = zipfile.ZipFile(WIDGET_ZIP)
+    nomi = z.namelist()
+    if nomi != ["LT_Table_MSP_ID6L_CDr_Pad_SportTile.ptw"]:
+        sys.exit(f"{WIDGET_ZIP}: unexpected content {nomi}")
+    t = z.read(nomi[0]).decode("utf-8")
+    wx, wy = casella.WIDGET_POS
+    nx, ny = f"Float: {wx:.4f}\n", f"Float: {wy:.4f}\n"
+    if t.count(nx) == 2 and t.count(ny) == 2:
+        print(f"widget: focused picture already at {wx:.4f} / {wy:.4f}")
+        return
+    if t.count("Float: -9\n") != 2 or t.count("Float: 63\n") != 2:
+        sys.exit("widget: neither the old position (-9 / 63, twice each) nor the new one: not changed")
+    info = z.getinfo(nomi[0])
+    t = t.replace("Float: -9\n", nx).replace("Float: 63\n", ny)
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as zo:
+        zi = zipfile.ZipInfo(nomi[0], date_time=info.date_time)
+        zi.external_attr, zi.compress_type, zi.create_system = info.external_attr, zipfile.ZIP_DEFLATED, info.create_system
+        zo.writestr(zi, t.encode("utf-8"))
+    z.close()
+    with open(WIDGET_ZIP, "wb") as f:
+        f.write(b.getvalue())
+    print(f"widget: focused picture moved from -9 / 63 to {wx:.4f} / {wy:.4f}")
+
+
 def main():
     definisci_una_volta()
     os.makedirs(OUT, exist_ok=True)
@@ -1044,16 +1088,16 @@ def main():
     if prossimo > 65500:
         raise SystemExit(f"too many pictures: last id {prossimo}")
     # the frames of the home tile (0.9.1: chosen by number, never drawn by the plugin), right after the moving
-    # pictures. 8-bit PALETTE PNG with transparency, 360x250: the format of the pad pictures of Plus Tile (0.7 / 0.71)
+    # pictures. 8-bit PALETTE PNG with transparency. 0.9.12: 320x222, drawn 1:1 by the MINI home (casella.ORIGINE),
+    # 64 colours (dial: 17 alpha levels), recompressed without loss by oxipng
     global ID_CASELLA
     ID_CASELLA = prossimo
-    # dial pictures (the first PER_STATO): 16 colours, 5 alpha levels, zopfli; rev row pictures as before
-    caselle_im = casella.tutti()
     import multiprocessing
+    lavori = [(None if k == 0 else k - 1, 0, 1.0, False, "turbo", f) for f in range(len(casella.SCALE)) for k in range(casella.LIVELLI_SCALA[f] + 1)] + \
+             [(None, st, 1.0, False, "giri", 0) for st in range(casella.STATI_CAMBIO)]
     with multiprocessing.Pool() as pool:
-        quadranti = pool.map(compatta_tutto, [png_casella(alfa_a_livelli(im, casella.ALFA_QUADRANTE), casella.COLORI_QUADRANTE)
-                                              for im in caselle_im[:casella.PER_STATO]])
-    caselle_png = quadranti + [png_casella(im) for im in caselle_im[casella.PER_STATO:]]
+        caselle_png = pool.map(fotogramma_casella, lavori)
+    widget_casella()
     # the previews of the tiles, as they are
     anteprime_png = []
     global ID_ANTEPRIMA_SPORT
@@ -1099,8 +1143,8 @@ def main():
         errori.append("a picture is not an 8-bit RGBA PNG (the format of ProvaZip B)")
     if grande_casella > CASELLA_MAX_BYTE:
         errori.append(f"a tile frame of {grande_casella} bytes (at most {CASELLA_MAX_BYTE})")
-    if any(d[24] != 8 or d[25] != 3 or struct.unpack(">II", d[16:24]) != (360, 250) for d in caselle_png):
-        errori.append("a tile frame is not a 360x250 8-bit palette PNG")
+    if any(d[24] != 8 or d[25] != 3 or struct.unpack(">II", d[16:24]) != (casella.TW, casella.TH) for d in caselle_png):
+        errori.append(f"a tile frame is not a {casella.TW}x{casella.TH} 8-bit palette PNG")
     print(f"zip: {len(tutte)} pictures, {zip_len} bytes, largest picture {grande} bytes, {len(caselle_png)} tile frames ids "
           f"{ID_CASELLA}..{ID_CASELLA + len(caselle_png) - 1} largest {grande_casella} bytes, {len(anteprime_png)} tile previews ids {anteprime_png[0][0]}..{anteprime_png[-1][0]} ({sum(len(d) for _, d in anteprime_png)} bytes), {pixel * 4 // 1024} KB decoded "
           f"(ProvaZip B: 400 pictures, {ZIP_MAX_BYTE} bytes, 2500 KB decoded)")

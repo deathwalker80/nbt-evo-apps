@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <pluginApps>
   <pluginApp applicationType="Custom" applicationWeight="200" entryButtonFocusID="32760" insertStateID="50" text="MINI Sport Plus">
-    <comment>MINI Sport Plus 0.9.11 (nbt-evo-apps): shift light and revs, G-meter, timers, engine gauges - car data from the head unit only</comment>
+    <comment>MINI Sport Plus 0.9.13 (nbt-evo-apps): shift light and revs, G-meter, timers, engine gauges - car data from the head unit only</comment>
     <entryButton action="5" id="1" model="3" imageModel="4">
       <properties/>
     </entryButton>
@@ -32,7 +32,7 @@
       <textIdModel id="31" textId="2">
         <synonyms/>
       </textIdModel>
-      <imageIdModel id="32" imageId="64591"/>
+      <imageIdModel id="32" imageId="64575"/>
       <raDataModel id="41"/>
       <raImageModel id="61"/>
       <raDataModel id="42"/>

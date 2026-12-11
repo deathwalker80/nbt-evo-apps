@@ -1,8 +1,8 @@
 #!/bin/sh
-# launcher.sh (MINI Sport Plus 0.9.10) - keeps the engine reader dme-most 2 running by itself, so the boost of
+# launcher.sh (MINI Sport Plus 0.9.14) - keeps the engine reader dme-most 2 running by itself, so the boost of
 # Sport Tile is read at every trip with no command. Started in the background at every boot by ONE line added to
 # /opt/conn/bin/start_webserver.sh (the same place and the same way as nbt-aa-tile, which runs so in the F60).
-# It never blocks that script (started with '&'); for the first 2 minutes it only sleeps.
+# It never blocks that script (started with '&'); for the first 20 s it only sleeps (09/12: 120 s were too long).
 #
 # When the reader runs: ONLY while MINI Sport Plus is running AND the engine is running. The plugin writes
 # /dev/shmem/MiniSportPlus.engine once a second ("<count> <rpm> <test>", revs from the car, CDS engine.RPMSpeed;
@@ -19,11 +19,17 @@
 #       an empty file NO-DME-MOST in the root of a USB stick.
 #  3. Diagnosis first: a doubtful sign (tester, refusal) makes the reader stop and leave /dev/shmem/dme-most.stop;
 #     with that file this script starts nothing more until the head unit restarts.
+#     0.9.14: ONE exception. The tunnel of the head unit answering 7F 31 21 ("busy, repeat the request") is a busy
+#     tunnel, not a tester: car 11/12/2026 09:38:06 UTC, engine running at 1600 rpm, 41 km/h, after 171 s of reading
+#     (state 3 also on 09/12 13:44:10, its NRC not kept). Then this script removes the stop file, logs it and starts the reader
+#     again after 10 s (engine running, as always). A run that read for at least 60 s before the refusal resets the
+#     count; 3 busy refusals in a row with less than 60 s of reading each -> stop until the head unit restarts, as
+#     before. Any other refusal (other NRC, refused readings, no answers) stops as before.
 #  4. Reader crashed (exit 9) or could not start (exit 1/2) -> /var/opt/dme-most/DISABLED: never started again.
 #  5. No answer from the engine computer (exit 3/4) 3 times in a row -> nothing more until the head unit restarts.
 #  6. Boot guard as nbt-aa-tile: 3 boots in a row that did not survive 60 s after the first start -> DISABLED.
 #  7. Never stopped with a signal: remove-boot.sh writes /dev/shmem/dme-most-launcher.quit and the launcher ends by
-#     itself at its next look (at most 120 s, the first pause). TERM/INT/QUIT/USR1/USR2 are trapped to a plain exit:
+#     itself at its next look (within 40 s: the longest pause is 30 + 5 s after a reader that got no answer). TERM/INT/QUIT/USR1/USR2 are trapped to a plain exit:
 #     the QNX sh, killed by an UNtrapped TERM, sends that TERM to its whole process group on the way out (emulator
 #     07/12, Q8: 11-13 "Terminated"), and in the car that group is the one of start_webserver.sh.
 #
@@ -73,7 +79,7 @@ trap on_signal TERM INT QUIT USR1 USR2
 
 # 0 = a switch says stop
 switches_ok() {
-  if [ -f $QUIT ]; then WHY="removed by remove-boot.sh"; return 1; fi
+  if [ -f $QUIT ]; then WHY="quit file (remove-boot.sh or install-boot.sh)"; return 1; fi
   if [ -f /opt/aa/minisportplus.disable ]; then WHY="/opt/aa/minisportplus.disable present"; return 1; fi
   if [ -f /opt/aa/dme-most.disable ]; then WHY="/opt/aa/dme-most.disable present"; return 1; fi
   if [ -f $D/DISABLED ]; then WHY="disabled: $(cat $D/DISABLED)"; return 1; fi
@@ -92,8 +98,8 @@ look() {
   if [ "$HT" = 1 ] && [ ! -f $DEMO ]; then HR=0; fi
 }
 
-say "launcher started, waiting 120 s"
-sleep 120
+say "launcher 0.9.14 started, waiting 20 s"
+sleep 20
 switches_ok || stop_here "$WHY"
 if [ ! -f $R ]; then stop_here "$R missing"; fi
 
@@ -107,6 +113,7 @@ fi
 GUARD=1
 UP=0
 FAILS=0
+BUSY=0
 LASTC=""
 say "waiting for MINI Sport Plus and the engine"
 
@@ -141,9 +148,11 @@ while true; do
 
   BAD=0
   KILLED=0
+  RS=0
   while [ ! -f $RRC ]; do
     sleep 2
     UP=$((UP+2))
+    RS=$((RS+2))
     if [ $GUARD = 1 ] && [ $UP -ge 60 ]; then rm -f $C; GUARD=0; say "unit up 60 s after the first start: boot guard cleared"; fi
     if [ $KILLED = 1 ]; then
       KW=$((KW+2))
@@ -185,7 +194,19 @@ while true; do
     3|4) FAILS=$((FAILS+1))
          if [ $FAILS -ge 3 ]; then stop_here "no answer from the engine computer 3 times in a row: nothing more until the head unit restarts"; fi
          sleep 30 ;;
-    5|6) stop_here "reader stopped on a doubtful sign: $(cat $STOP 2>/dev/null) - nothing more until the head unit restarts" ;;
+    6) # 0.9.14: tunnel busy (7F 31 21) = repeat later; everything else stays a doubtful sign (see 3.)
+       if [ $KILLED = 0 ] && grep 'TUNNEL REFUSED:.* 7F 31 21' $RLOG >/dev/null 2>&1; then
+         if [ $RS -ge 60 ]; then BUSY=1; else BUSY=$((BUSY+1)); fi
+         if [ $BUSY -ge 3 ]; then
+           stop_here "tunnel busy (7F 31 21) $BUSY times in a row with less than 60 s of reading: nothing more until the head unit restarts"
+         fi
+         rm -f $STOP
+         say "tunnel busy (7F 31 21) after $RS s of reading ($BUSY in a row): not a tester, stop file removed, new start in 10 s"
+         sleep 10
+       else
+         stop_here "reader stopped on a doubtful sign: $(cat $STOP 2>/dev/null) - nothing more until the head unit restarts"
+       fi ;;
+    5) stop_here "reader stopped on a doubtful sign: $(cat $STOP 2>/dev/null) - nothing more until the head unit restarts" ;;
     9) echo "reader crashed (exit 9), see $RLOG" > $D/DISABLED
        stop_here "reader crashed: disabled" ;;
     1|2|127) echo "reader could not start (exit $RC), see $RLOG" > $D/DISABLED

@@ -63,7 +63,7 @@
 
 #define NOME_PLUGIN "MiniSportPlus"
 #define VERSIONE MS_VERSIONE
-#define BUILD "08/12 0.9.11: file of the reader read at every turn (10 a second, was 5), boost of the tile moving 3/4 of the way to each reading every 100 ms (was 1/2); for dme-most 2.0.1 (boost up to 12 a second)"   // the version is decided by the owner: this only tells the builds apart
+#define BUILD "10/12 0.9.13: 0.9.12 with only the vertical place of the Sport Tile picture fixed (widget y 85.0170, was 40.4934: the dial was 39.2 px too low in the emulator, job 7051)"   // the version is decided by the owner: this only tells the builds apart
 
 // 0.9.8: the heavy test modes (.demo, .tilerate, .fast, .random, .scale) exist only in a build made with
 // -DMSP_PROVE=1 (PC test). The car build (and the emulator kit made for the car) reads none of those files: the
