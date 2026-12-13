@@ -33,3 +33,10 @@ usb/nbt-evo-apps/pacchetti/MiniSportPlus/bg_*.png
 usb/nbt-evo-apps/pacchetti/MiniSportPlus/MiniSportPlus_ALL_Images.zip
 # stock MINI / BMW artwork used as a base by the generators: private
 apps/*/privato/
+# MINI Engine Plus: pictures drawn by make.py with the MINI fonts and the owner's icons (they go in the kits), the
+# glyphs of the tile (generated) and the icons themselves: private, never in the repository
+usb/nbt-evo-apps/pacchetti/EnginePlus/bg_*.png
+usb/nbt-evo-apps/pacchetti/EnginePlus/EnginePlus_ALL_Images.zip
+apps/EnginePlus/glifi.h
+apps/EnginePlus/icone/
+apps/EnginePlus/icone_tile/

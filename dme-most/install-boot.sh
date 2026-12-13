@@ -1,6 +1,7 @@
 #!/bin/sh
-# install-boot.sh (MINI Sport Plus 0.9.12) - the engine reader dme-most 2 starts by itself at every boot and reads
-# the boost for Sport Tile while MINI Sport Plus runs and the engine runs (see launcher.sh). Nothing to type later.
+# install-boot.sh (MINI Sport Plus 0.9.15) - the engine reader dme-most 2 starts by itself at every boot and reads
+# the engine for Sport Tile and MINI Engine Plus while MINI Sport Plus or MINI Engine Plus runs and the engine runs
+# (see launcher.sh). Nothing to type later.
 # Run INSIDE the omap shell, after:  mount -o remount rw /net/hu-omap/fs/sda0
 #   on -f /net/hu-omap/ /bin/sh
 #   sh /mnt/umass*/nbt-evo-apps/dme-most/install-boot.sh
@@ -12,7 +13,8 @@
 #     (the nbt-aa-tile hook already there stays as it is); checked with "sh -n" before it is put in place;
 #     if anything fails, the current file stays
 #   - stops the launcher and the reader of this boot first, if they run (quit file, at most 60 s)
-#   - starts the launcher now (it waits 20 s, then starts the reader only with MINI Sport Plus and the engine running)
+#   - starts the launcher now (it waits 20 s, then starts the reader only with MINI Sport Plus or MINI Engine Plus
+#     and the engine running)
 # Removal: remove-boot.sh (puts back the file kept before the install, or takes out only the 2 lines of this hook if
 # start_webserver.sh changed in the meantime). Quick stop: echo 1 > /opt/aa/dme-most.disable
 
@@ -91,5 +93,5 @@ else
   echo "OK: launcher started now"
 fi
 echo ""
-echo "DONE. From now on, at every boot: 20 s after the start the launcher waits for MINI Sport Plus and the"
-echo "engine, then reads. Status: sh $S/status.sh"
+echo "DONE. From now on, at every boot: 20 s after the start the launcher waits for MINI Sport Plus or MINI Engine"
+echo "Plus and the engine, then reads. Status: sh $S/status.sh"

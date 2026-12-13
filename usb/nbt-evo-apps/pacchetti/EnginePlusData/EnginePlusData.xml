@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+  <pluginApp applicationType="Custom" applicationWeight="200" insertStateID="50" text="Engine Plus data">
+    <comment>MINI Engine Plus - EnginePlusData 0.1.10, the car values for Engine Plus 0.1.10. Same description as PlusTileData 0.7 (Meteo Tile, in the car 26/11-07/12/2026): insertStateID 50, entry button hidden (property 3 = false) and disabled (property 1 = false), entry text 2 empty (no voice command), one page (state 100) that nothing opens. With asyncCallbacks yes it registers the CDS properties of Engine Plus and writes their values to /dev/shmem/EnginePlus.cds; Engine Plus (asyncCallbacks no, the press on the Engine Tile opens MINI Connected) reads that file.</comment>
+    <entryButton action="5" id="1" model="4">
+      <properties>
+        <property id="1" value="false"/>
+        <property id="3" value="false"/>
+      </properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="5" target="100"/>
+    </actions>
+    <models>
+      <textIdModel id="3" textId="1">
+        <synonyms/>
+      </textIdModel>
+      <textIdModel id="4" textId="2">
+        <synonyms/>
+      </textIdModel>
+      <raDataModel id="30"/>
+    </models>
+    <events/>
+    <hmiStates>
+      <hmiState id="100" text="Engine Plus data" textModel="3">
+        <components>
+          <label id="101" model="30">
+            <properties>
+              <property id="2" value="false"/>
+            </properties>
+          </label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

@@ -1,22 +1,26 @@
 #!/bin/sh
-# launcher.sh (MINI Sport Plus 0.9.14) - keeps the engine reader dme-most 2 running by itself, so the boost of
+# launcher.sh (MINI Sport Plus 0.9.15) - keeps the engine reader dme-most 2 running by itself, so the boost of
 # Sport Tile is read at every trip with no command. Started in the background at every boot by ONE line added to
 # /opt/conn/bin/start_webserver.sh (the same place and the same way as nbt-aa-tile, which runs so in the F60).
 # It never blocks that script (started with '&'); for the first 20 s it only sleeps (09/12: 120 s were too long).
 #
-# When the reader runs: ONLY while MINI Sport Plus is running AND the engine is running. The plugin writes
-# /dev/shmem/MiniSportPlus.engine once a second ("<count> <rpm> <test>", revs from the car, CDS engine.RPMSpeed;
-# test 1 = revs of the plugin's TEST file .rpm, never taken as an engine running).
-# Count moving and rpm >= 400 -> dme-most run 3600 is started. While it runs this script looks at the file every
-# 2 s: count stopped (plugin gone or switched off) or rpm under 400 for 3 looks in a row -> the reader is stopped
-# with SIGTERM (it closes the tunnel and ends cleanly, state 4). The reader also ends by itself at 0 rpm.
-# So the reader never asks anything with the engine off and never outlives the plugin.
+# When the reader runs: ONLY while MINI Sport Plus OR MINI Engine Plus is running AND the engine is running. ONE
+# reader for both: Engine Plus reads the same /dev/shmem/MiniSport.dme. Each plugin writes its file once a second,
+# /dev/shmem/MiniSportPlus.engine and (0.9.15) /dev/shmem/EnginePlus.engine, "<count> <rpm> <test>" (revs from the
+# car, CDS engine.RPMSpeed; test 1 = revs of the plugin's TEST file, never taken as an engine running).
+# A plugin counts when its count moved since the last look, its rpm >= 400 and its own switch is not there
+# (/opt/aa/minisportplus.disable, /opt/aa/engineplus.disable). Either plugin counting -> dme-most run 3600 is started.
+# While it runs this script looks at the files every 2 s: no plugin counting (plugins gone or switched off, or rpm
+# under 400) for 3 looks in a row -> the reader is stopped with SIGTERM (it closes the tunnel and ends cleanly,
+# state 4). The reader also ends by itself at 0 rpm.
+# So the reader never asks anything with the engine off and never outlives the last of the two plugins.
 #
 # Safety:
 #  1. One launcher at a time (/dev/shmem/dme-most-launcher.pid). One reader at a time (this script waits for it).
 #  2. Switches, looked at before every start and every 2 s while the reader runs (the reader is stopped at once):
-#       /opt/aa/minisportplus.disable, /opt/aa/dme-most.disable, /var/opt/dme-most/DISABLED,
-#       an empty file NO-DME-MOST in the root of a USB stick.
+#       /opt/aa/dme-most.disable, /var/opt/dme-most/DISABLED, an empty file NO-DME-MOST in the root of a USB
+#       stick, and (0.9.15) /opt/aa/minisportplus.disable AND /opt/aa/engineplus.disable both there. One of the two
+#       alone switches off only its plugin's file (see above): the other plugin keeps the reader.
 #  3. Diagnosis first: a doubtful sign (tester, refusal) makes the reader stop and leave /dev/shmem/dme-most.stop;
 #     with that file this script starts nothing more until the head unit restarts.
 #     0.9.14: ONE exception. The tunnel of the head unit answering 7F 31 21 ("busy, repeat the request") is a busy
@@ -44,6 +48,7 @@ R=$A/dme-most
 D=/var/opt/dme-most
 C=$D/boots
 H=/dev/shmem/MiniSportPlus.engine
+H2=/dev/shmem/EnginePlus.engine
 STOP=/dev/shmem/dme-most.stop
 LOG=/dev/shmem/dme-most-launcher.log
 RLOG=/dev/shmem/dme-most.log
@@ -80,7 +85,9 @@ trap on_signal TERM INT QUIT USR1 USR2
 # 0 = a switch says stop
 switches_ok() {
   if [ -f $QUIT ]; then WHY="quit file (remove-boot.sh or install-boot.sh)"; return 1; fi
-  if [ -f /opt/aa/minisportplus.disable ]; then WHY="/opt/aa/minisportplus.disable present"; return 1; fi
+  if [ -f /opt/aa/minisportplus.disable ] && [ -f /opt/aa/engineplus.disable ]; then
+    WHY="/opt/aa/minisportplus.disable and /opt/aa/engineplus.disable present"; return 1
+  fi
   if [ -f /opt/aa/dme-most.disable ]; then WHY="/opt/aa/dme-most.disable present"; return 1; fi
   if [ -f $D/DISABLED ]; then WHY="disabled: $(cat $D/DISABLED)"; return 1; fi
   for f in /mnt/umass*/NO-DME-MOST; do
@@ -89,16 +96,34 @@ switches_ok() {
   return 0
 }
 
-# reads the plugin file into HC (count) and HR (rpm); empty when not there. Test revs count as 0 (except in demo)
+# reads one plugin file into FC (count) and FR (rpm); count empty when not there. Test revs count as 0 (except in demo)
+look_one() {
+  FC=""; FR=""; FT=""
+  if [ -f $1 ]; then read FC FR FT < $1; fi
+  case "$FC" in ''|*[!0-9]*) FC="" ;; esac
+  case "$FR" in ''|*[!0-9]*) FR=0 ;; esac
+  if [ "$FT" = 1 ] && [ ! -f $DEMO ]; then FR=0; fi
+}
+# 0.9.15: one look at both plugin files. RUN=1 when at least one plugin counts (count moved since the last look,
+# rpm >= MINRPM, its own switch not there); HR = its revs, WHO = which; SEEN = both counts and revs, for the log
 look() {
-  HC=""; HR=""; HT=""
-  if [ -f $H ]; then read HC HR HT < $H; fi
-  case "$HC" in ''|*[!0-9]*) HC="" ;; esac
-  case "$HR" in ''|*[!0-9]*) HR=0 ;; esac
-  if [ "$HT" = 1 ] && [ ! -f $DEMO ]; then HR=0; fi
+  RUN=0; HR=0; WHO=""
+  look_one $H
+  if [ ! -f /opt/aa/minisportplus.disable ] && [ -n "$FC" ] && [ "$FC" != "$LASTC" ] && [ "$FR" -ge $MINRPM ]; then
+    RUN=1; HR=$FR; WHO="MINI Sport Plus"
+  fi
+  LASTC=$FC
+  SEEN="Sport Plus '$FC' $FR rpm"
+  look_one $H2
+  if [ ! -f /opt/aa/engineplus.disable ] && [ -n "$FC" ] && [ "$FC" != "$LASTE" ] && [ "$FR" -ge $MINRPM ]; then
+    if [ $RUN = 0 ]; then HR=$FR; WHO="MINI Engine Plus"; else WHO="$WHO and MINI Engine Plus"; fi
+    RUN=1
+  fi
+  LASTE=$FC
+  SEEN="$SEEN, Engine Plus '$FC' $FR rpm"
 }
 
-say "launcher 0.9.14 started, waiting 20 s"
+say "launcher 0.9.15 started, waiting 20 s"
 sleep 20
 switches_ok || stop_here "$WHY"
 if [ ! -f $R ]; then stop_here "$R missing"; fi
@@ -115,21 +140,20 @@ UP=0
 FAILS=0
 BUSY=0
 LASTC=""
-say "waiting for MINI Sport Plus and the engine"
+LASTE=""
+say "waiting for MINI Sport Plus or MINI Engine Plus and the engine"
 
 while true; do
   switches_ok || stop_here "$WHY"
   if [ -f $STOP ]; then stop_here "reader stopped on a doubtful sign: $(cat $STOP) - nothing more until the head unit restarts"; fi
   if [ ! -f $R ]; then stop_here "$R missing"; fi
 
-  # engine running? the count must have moved since the last look and the revs must be over MINRPM
+  # engine running? a plugin's count must have moved since the last look and its revs must be over MINRPM
   look
-  if [ -z "$HC" ] || [ "$HC" = "$LASTC" ] || [ "$HR" -lt $MINRPM ]; then
-    LASTC=$HC
+  if [ $RUN = 0 ]; then
     sleep 3
     continue
   fi
-  LASTC=$HC
 
   if [ $GUARD = 1 ]; then echo $((n+1)) > $C; fi
   if [ -f $RLOG ]; then mv -f $RLOG $RLOG.1; fi
@@ -144,7 +168,7 @@ while true; do
   sleep 1
   P=""
   if [ -f $RPID ]; then read P < $RPID; fi
-  say "reader started: $MODE (pid $P, rpm $HR)"
+  say "reader started: $MODE (pid $P, rpm $HR, for $WHO)"
 
   BAD=0
   KILLED=0
@@ -172,11 +196,10 @@ while true; do
       continue
     fi
     look
-    if [ -z "$HC" ] || [ "$HC" = "$LASTC" ] || [ "$HR" -lt $MINRPM ]; then BAD=$((BAD+1)); else BAD=0; fi
-    LASTC=$HC
+    if [ $RUN = 0 ]; then BAD=$((BAD+1)); else BAD=0; fi
     if [ $BAD -ge 3 ]; then
       if [ -n "$P" ]; then kill -TERM $P 2>/dev/null; fi
-      say "engine off or plugin not running (count '$HC', rpm $HR): reader asked to stop"
+      say "engine off or no plugin running ($SEEN): reader asked to stop"
       KILLED=1
       KW=0
     fi

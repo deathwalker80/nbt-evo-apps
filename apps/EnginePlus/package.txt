@@ -1,0 +1,9 @@
+name=EnginePlus
+title=MINI Engine Plus
+version=0.1.10
+group=nbt-evo-apps
+brands=mini
+dest=plugin
+reset=EnginePlus.avvii
+reset_file=/var/opt/engineplus.starts
+disable_file=/opt/aa/engineplus.disable

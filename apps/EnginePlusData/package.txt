@@ -1,0 +1,8 @@
+name=EnginePlusData
+title=MINI Engine Plus - car values (no menu entry)
+version=0.1.10
+group=nbt-evo-apps
+brands=mini
+dest=plugin
+reset_file=/var/opt/engineplus-data.starts
+disable_file=/opt/aa/engineplus.disable

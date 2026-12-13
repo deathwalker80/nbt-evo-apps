@@ -10,3 +10,5 @@ void* opendir(const char* p){return 0;} void* readdir(void* d){return 0;} int cl
 long time(long* t){return 0;} void* localtime_r(const long* t,void* r){return 0;} int clock_gettime(int c,void* t){return 0;}
 void* dlsym(void* h,const char* s){return 0;} int getpid(void){return 0;}
 int system(const char* c){return 0;} int getuid(void){return 0;} int geteuid(void){return 0;}
+int pthread_self(void){return 0;}   /* Engine Plus 0.1.2: thread of a callback (real one in libc.so.3, as Meteo Tile) */
+int rename(const char* a,const char* b){return 0;}   /* Engine Plus 0.1.6: log of the previous start kept as .1 */

@@ -111,3 +111,11 @@ _ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE:
 .type _ZN3bmw9PluginApp11updateModelEjb,%function
 _ZN3bmw9PluginApp11updateModelEjb:
   bx lr
+.globl _ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE
+.type _ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE,%function
+_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE:
+  bx lr
+.globl _ZNK3bmw6Parcel8readBoolERb
+.type _ZNK3bmw6Parcel8readBoolERb,%function
+_ZNK3bmw6Parcel8readBoolERb:
+  bx lr

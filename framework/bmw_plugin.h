@@ -26,6 +26,7 @@ ssize_t_q read(int, void*, u32);
 int   close(int);
 int   access(const char*, int);
 int   unlink(const char*);
+int   rename(const char*, const char*);
 int   mkdir(const char*, unsigned);
 void* opendir(const char*);
 void* readdir(void*);
@@ -77,6 +78,7 @@ class Parcel {
 public:
     Parcel(bool value);                            // _ZN3bmw6ParcelC1Eb
     Parcel(int value);                             // _ZN3bmw6ParcelC1Ei
+    void readBool(bool& value) const;              // _ZNK3bmw6Parcel8readBoolERb (the bool of a FOCUS/VISIBLE notification)
 private:
     unsigned char m_storage[128];
 };
@@ -168,6 +170,9 @@ public:
     void triggerEvent(u32 eventId);                                // _ZN3bmw9PluginApp12triggerEventEj
     void triggerEvent(u32 eventId, const Parcel& value);           // _ZN3bmw9PluginApp12triggerEventEjRKNS_6ParcelE
     void addHandler(u32 actionId, const DelegatoAzione& handler) __asm__("_ZN3bmw9PluginApp10addHandlerEjRKNS_8DelegateIbRKNS_6ParcelEvvvEE");
+    // notification of one of the plugin's own hmiStates: kind 1 = FOCUS, 11 = VISIBLE; the Parcel carries one bool
+    // (as NBT-AAD, which runs in the car, and BMW's ActiveSeating / SecurityMenu)
+    void addHandler(u32 stateId, u32 kind, const DelegatoAzione& handler) __asm__("_ZN3bmw9PluginApp10addHandlerEjjRKNS_8DelegateIbRKNS_6ParcelEvvvEE");
     void cdsAddPropertyChangedEventHandler(BasicString<char>& property, u32 id, const DelegatoCds& handler)
         __asm__("_ZN3bmw9PluginApp33cdsAddPropertyChangedEventHandlerERNS_11BasicStringIcEEjRKNS_8DelegateIbRKNS1_ItEEvvvEE");
     bool onInit();
