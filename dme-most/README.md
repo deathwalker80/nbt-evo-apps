@@ -19,4 +19,5 @@ and leaves `/dev/shmem/dme-most.stop`: nothing starts again until the head unit 
 | `hook.txt` | the line `install-boot.sh` adds to `/opt/conn/bin/start_webserver.sh` (as nbt-aa-tile) |
 | `install-boot.sh`, `remove-boot.sh`, `status.sh` | install, remove, look at the state, in the omap shell |
 
-Built binaries go in the kits, not in the repository. In the F60 since 08/12/2026 (reader 2.0.1, MINI Sport Plus 0.9.11).
+Built binaries go in the kits, not in the repository. In the F60: reader 2.0.1 since 08/12/2026; launcher 0.9.15 (one reader
+for MINI Sport Plus 0.9.13 and MINI Engine Plus 0.1.10) and status.sh 0.9.16 since 14/12/2026.
